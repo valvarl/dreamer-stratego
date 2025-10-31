@@ -1,0 +1,68 @@
+seed: 42
+device: "auto"  # auto | cuda | cpu
+
+env:
+  max_steps: 2000
+  setup_turns: 40
+  grid_size: [10, 10]  # Stratego board
+  action_dims:
+    setup: 128    # 10x10 grid + piece type
+    select: 100   # 10x10 grid
+    move: 4       # up, down, left, right
+
+replay:
+  capacity: 200000
+  batch_size: 16
+  seq_len: 64
+  warmup_steps: 20000
+
+wm:
+  latent_dim: 1024
+  view_dim: 256
+  gru_dim: 512
+  stoch_z_dim: 32
+  stoch_discrete: 32  # Number of categoricals
+  stoch_classes: 32   # Classes per categorical
+  kl_weight: 1.0
+  kl_balance: "auto"  # auto | fixed
+  kl_free_nats: 1.0
+  recon_weights:
+    obs: 1.0
+    reward: 1.0
+    done: 1.0
+  privacy_weight: 0.1
+
+imagination:
+  horizon: 20
+  gamma: 0.99
+  lambda: 0.95
+
+actor_critic:
+  entropy_coef: 0.02
+  entropy_decay:
+    start: 0.02
+    end: 0.001
+    steps: 1000000
+  grad_clip: 100.0
+  lr:
+    world: 3.0e-4
+    actor: 3.0e-4
+    critic: 3.0e-4
+  weight_decay: 0.0
+
+updates_per_env_step:
+  world: 8
+  critic: 4
+  actor: 4
+
+selfplay:
+  snap_interval: 10000
+  swap_interval: 20000
+  eval_interval: 50000
+  ckpt_interval: 50000
+  opponent_pool_size: 10
+
+wandb:
+  project: "stratego-dreamer"
+  mode: "auto"  # auto | online | offline
+  log_interval: 100
